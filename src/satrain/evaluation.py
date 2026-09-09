@@ -1365,7 +1365,9 @@ class Evaluator:
         n_rows: int = 1,
         bounds: Optional[Tuple[float, float, float, float]] = None,
         figsize: Optional[Tuple[float, float]] = None,
-        metric_pos: Tuple[float, float] = (0.05, 0.10),
+        metrics_pos: Optional[Tuple[float, float]] = None,
+        metrics_font_size: float = 14.0,
+        metrics_font_weight: Optional[str] = None
     ) -> "plt.Figure":
         """
         Plot retrieval results for a given retrieval scene.
@@ -1387,8 +1389,11 @@ class Evaluator:
             bounds: An optional tuple ``(lon_min, lat_min, lon_max ,lat_max)`` defining the
                 longitude and latitude coordinates to use a x-axis and y-axis limits,
                 respectively.
-            figsize: Optional tuple defining the figure size.
-            metric_pos: The lower left corner of metrics text box.
+            figsize: Optional tuple to use to prescribe the figure size. 
+            metrics_pos: Optional tuple ``(x, y)`` to prescribe the position of the accuracy
+                in axis coordinates.
+            metrics_font_size: Font size to use for the metrics text.
+            metrics_font_weight: Font weight to use for the metrics text.
 
         Return:
             The matplotlib.Figure object containing the plot.
@@ -1482,7 +1487,8 @@ class Evaluator:
             n_cols + 1,
             width_ratios=[1.0] * n_cols + [0.075],
             height_ratios=[1.0] * n_rows + [0.1],
-            wspace=0.1
+            wspace=0.1,
+            hspace=0.3
         )
         norm = LogNorm(1e-1, 1e2)
         #norm = Normalize(0, 20)
@@ -1554,7 +1560,15 @@ class Evaluator:
                 mae = np.abs(sp_ret[valid] - sp_ref[valid]).mean()
                 bias = 100.0 * (sp_ret[valid] - sp_ref[valid]).mean() / sp_ref[valid].mean()
                 metrics = f"Bias: {bias:.2f} %\nCorr.: {corr:.2f}\nMSE: {mse:.2f}"
-                ax.text(*metric_pos, metrics, transform=ax.transAxes, ha='left', va='bottom', fontsize=12, color='deeppink')
+                if metrics_pos is None:
+                    x_m = 0.05
+                    y_m = 0.05
+                else:
+                    x_m, y_m = metrics_pos
+                ax.text(
+                    x_m, y_m, metrics, transform=ax.transAxes, ha='left', va='bottom',
+                    fontsize=metrics_font_size, fontweight=metrics_font_weight, color='deeppink'
+                )
 
 
         fig.suptitle(date.strftime("%Y-%m-%d %H:%M:%S"), y=0.94)

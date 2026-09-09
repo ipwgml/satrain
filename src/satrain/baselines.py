@@ -143,7 +143,8 @@ def load_baseline_results(
 
 def get_ranked_results(
         base_sensor: str,
-        metrics: list[str]
+        metrics: list[str],
+        baselines: Optional[List[str]] = None,
 ) -> "pd.Dataframe":
     """
     Loads baseline results in a pd.Dataframe sorted by their average rank across domains.
@@ -161,7 +162,7 @@ def get_ranked_results(
     algorithms = None
 
     for domain in ["Austria", "CONUS", "Korea"]:
-        results = load_baseline_results(base_sensor=base_sensor, domain=domain.lower())
+        results = load_baseline_results(base_sensor=base_sensor, domain=domain.lower(), baselines=baselines)
         algorithms = results.algorithm.data
         results["kind"] = (("algorithm",), [RETRIEVAL_TYPES[alg] for alg in algorithms])
         res_d = results[list(metrics) + ["kind"]].to_dataframe()
